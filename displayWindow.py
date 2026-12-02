@@ -275,6 +275,7 @@ def main() -> None:
     print("Status:", resp.status_code)
     print(resp.text)
     if resp.status_code == 429:
+        STATE_FILE.unlink(missing_ok=True)
         retry_after = resp.headers.get("Retry-After")
         if retry_after:
             try:
@@ -297,6 +298,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
-    time.sleep(10)
+    for i in range(int(input("Wie oft soll eine Abstimmung gesendet werden? "))):
+        main()
+        time.sleep(10)
   
