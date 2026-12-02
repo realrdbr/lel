@@ -274,6 +274,14 @@ def main() -> None:
 
     print("Status:", resp.status_code)
     print(resp.text)
+
+    if resp.status_code == 429:
+        STATE_FILE.unlink(missing_ok=True)
+        print("Rate Limit (429): STATE_FILE gelöscht, mache normal weiter.")
+    else:
+        resp.raise_for_status()
+
+    """
     if resp.status_code == 429:
         STATE_FILE.unlink(missing_ok=True)
         retry_after = resp.headers.get("Retry-After")
@@ -294,11 +302,14 @@ def main() -> None:
         raise RuntimeError(
             "HTTP 429: Serverlimit erreicht. Es wurde kein weiterer Versuch gestartet."
         )
-    resp.raise_for_status()
+    resp.raise_for_status()"""
 
 
 if __name__ == "__main__":
     for i in range(int(input("Wie oft soll eine Abstimmung gesendet werden? "))):
         main()
-        time.sleep(10)
+        time.sleep(1)
+        if i % 8 == 0:
+            STATE_FILE.unlink(missing_ok=True)
+            print("Deleting STATE_FILE")
   
